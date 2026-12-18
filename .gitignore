@@ -1,0 +1,16 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Dependencies (none required, but just in case)
+node_modules/
+
+# Local data exports
+spoiler-shield-data.json
+spoiler-shield-mute-list.txt

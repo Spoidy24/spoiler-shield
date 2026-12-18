@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spoiler Shield — watch it your way</title>
+  <meta name="description" content="Spoiler Shield is a spoiler-free entertainment companion: release countdowns, a spoiler risk meter, prediction cards, a watchlist and a mute-list generator.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Spoiler Shield home">
+        <span class="brand-mark" aria-hidden="true">🛡️</span>
+        <span class="brand-text">Spoiler <strong>Shield</strong></span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <button class="nav-link is-active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="nav-link" data-view="releases" type="button">Releases</button>
+        <button class="nav-link" data-view="scanner" type="button">Risk Scanner</button>
+        <button class="nav-link" data-view="predictions" type="button">Predictions</button>
+        <button class="nav-link" data-view="watchlist" type="button">Watchlist</button>
+        <button class="nav-link" data-view="mute" type="button">Mute List</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- ======================= DASHBOARD ======================= -->
+    <section class="view is-active" id="view-dashboard" aria-labelledby="dashboard-heading">
+      <div class="hero">
+        <p class="eyebrow">Spoiler-free entertainment companion</p>
+        <h1 id="dashboard-heading">Watch it <span class="accent">your way</span> —<br>not the timeline&rsquo;s way.</h1>
+        <p class="hero-sub">Track releases with countdowns, scan headlines before you read them,
+          lock your predictions, and mute the words that would ruin it. Everything stays on your device.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-goto="scanner" type="button">Scan a headline</button>
+          <button class="btn btn-ghost" data-goto="releases" type="button">See countdowns</button>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <h2 class="section-title">Coming up next</h2>
+      <div class="card-list" id="dashboard-upcoming"></div>
+
+      <h2 class="section-title">Prediction score</h2>
+      <div class="panel" id="dashboard-score"></div>
+    </section>
+
+    <!-- ======================= RELEASES ======================= -->
+    <section class="view" id="view-releases" aria-labelledby="releases-heading">
+      <div class="view-head">
+        <div>
+          <h1 id="releases-heading">Release tracker</h1>
+          <p class="view-sub">Countdowns for the movies and shows you refuse to be spoiled on.</p>
+        </div>
+        <button class="btn btn-primary" id="release-add-btn" type="button">+ Add release</button>
+      </div>
+
+      <form class="panel form-panel" id="release-form" hidden>
+        <h2 id="release-form-title">Add a release</h2>
+        <input type="hidden" id="release-id">
+        <div class="form-grid">
+          <label>Title
+            <input id="release-title" type="text" required maxlength="120" placeholder="e.g. Avengers: Secret Wars">
+          </label>
+          <label>Type
+            <select id="release-type">
+              <option>Movie</option>
+              <option>Series</option>
+              <option>Game</option>
+              <option>Book</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Release date
+            <input id="release-date" type="date">
+          </label>
+          <label class="checkbox-label">
+            <input id="release-avoid" type="checkbox" checked>
+            I&rsquo;m avoiding spoilers for this
+          </label>
+          <label class="span-2">Note
+            <input id="release-note" type="text" maxlength="200" placeholder="e.g. IMAX, first day, phone on silent">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save release</button>
+          <button class="btn btn-ghost" id="release-cancel-btn" type="button">Cancel</button>
+        </div>
+      </form>
+
+      <div class="card-list" id="release-list"></div>
+    </section>
+
+    <!-- ======================= SCANNER ======================= -->
+    <section class="view" id="view-scanner" aria-labelledby="scanner-heading">
+      <div class="view-head">
+        <div>
+          <h1 id="scanner-heading">Spoiler risk scanner</h1>
+          <p class="view-sub">Paste a headline, post or comment. Shield scores how likely it is to ruin something for you — before you read it properly.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label for="scan-input">Text to scan</label>
+        <textarea id="scan-input" rows="4" maxlength="2000"
+          placeholder="Paste the headline here… e.g. &quot;That post-credits cameo broke the internet 😱&quot;"></textarea>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="scan-btn" type="button">Scan for spoilers</button>
+          <button class="btn btn-ghost" id="scan-sample-btn" type="button">Try a sample</button>
+          <button class="btn btn-ghost" id="scan-clear-btn" type="button">Clear</button>
+        </div>
+        <p class="hint">Scoring checks spoiler phrases plus the titles you&rsquo;re avoiding and your muted keywords.
+          It&rsquo;s a transparent heuristic, not mind-reading — every point is explained below.</p>
+      </div>
+
+      <div class="panel" id="scan-result" hidden>
+        <div class="score-row">
+          <div class="score-ring" id="score-ring" aria-hidden="true"><span id="score-value">0</span></div>
+          <div>
+            <p class="score-level" id="score-level">Safe</p>
+            <p class="score-verdict" id="score-verdict"></p>
+          </div>
+        </div>
+        <div class="meter" role="img" aria-label="Spoiler risk meter">
+          <div class="meter-fill" id="meter-fill"></div>
+        </div>
+        <h3>Highlighted text</h3>
+        <p class="highlighted" id="scan-highlighted"></p>
+        <h3>Why this score?</h3>
+        <ul class="reason-list" id="scan-reasons"></ul>
+      </div>
+
+      <div class="panel">
+        <h2>Your muted keywords</h2>
+        <p class="view-sub">Extra words the scanner should treat as dangerous. Tracked titles you&rsquo;re avoiding are included automatically.</p>
+        <div class="chip-row" id="muted-chips"></div>
+        <form class="inline-form" id="muted-form">
+          <input id="muted-input" type="text" maxlength="60" placeholder="Add a keyword, e.g. ending explained">
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================= PREDICTIONS ======================= -->
+    <section class="view" id="view-predictions" aria-labelledby="predictions-heading">
+      <div class="view-head">
+        <div>
+          <h1 id="predictions-heading">Prediction cards</h1>
+          <p class="view-sub">Call it before release. Lock it. Score yourself after watching — no take-backs.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="prediction-score-panel"></div>
+
+      <form class="panel form-panel" id="prediction-form">
+        <h2>New prediction</h2>
+        <div class="form-grid">
+          <label>Title
+            <input id="prediction-title" type="text" required maxlength="120" list="title-suggestions" placeholder="Which movie/show?">
+            <datalist id="title-suggestions"></datalist>
+          </label>
+          <label class="span-2">Your prediction
+            <input id="prediction-text" type="text" required maxlength="200" placeholder="e.g. The post-credits scene sets up the sequel">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Add prediction</button>
+        </div>
+      </form>
+
+      <div class="card-list" id="prediction-list"></div>
+    </section>
+
+    <!-- ======================= WATCHLIST ======================= -->
+    <section class="view" id="view-watchlist" aria-labelledby="watchlist-heading">
+      <div class="view-head">
+        <div>
+          <h1 id="watchlist-heading">Watchlist</h1>
+          <p class="view-sub">What you want to watch, what you&rsquo;re watching, and what you thought of it.</p>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter watchlist">
+        <button class="chip is-active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="want" type="button">Want to watch</button>
+        <button class="chip" data-filter="watching" type="button">Watching</button>
+        <button class="chip" data-filter="watched" type="button">Watched</button>
+      </div>
+
+      <form class="panel form-panel" id="watchlist-form">
+        <h2>Add to watchlist</h2>
+        <div class="form-grid">
+          <label>Title
+            <input id="watch-title" type="text" required maxlength="120" placeholder="Title">
+          </label>
+          <label>Type
+            <select id="watch-type">
+              <option>Movie</option>
+              <option>Series</option>
+              <option>Anime</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="watch-status">
+              <option value="want">Want to watch</option>
+              <option value="watching">Watching</option>
+              <option value="watched">Watched</option>
+            </select>
+          </label>
+          <label>Your rating
+            <select id="watch-rating">
+              <option value="0">Not rated</option>
+              <option value="1">★☆☆☆☆</option>
+              <option value="2">★★☆☆☆</option>
+              <option value="3">★★★☆☆</option>
+              <option value="4">★★★★☆</option>
+              <option value="5">★★★★★</option>
+            </select>
+          </label>
+          <label class="span-2">Mini review
+            <input id="watch-review" type="text" maxlength="200" placeholder="One line. No spoilers, obviously.">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Add title</button>
+        </div>
+      </form>
+
+      <div class="card-list" id="watchlist-list"></div>
+    </section>
+
+    <!-- ======================= MUTE LIST ======================= -->
+    <section class="view" id="view-mute" aria-labelledby="mute-heading">
+      <div class="view-head">
+        <div>
+          <h1 id="mute-heading">Mute-list generator</h1>
+          <p class="view-sub">A copy-paste blocklist for X, Instagram, Threads and friends — generated from the titles you&rsquo;re avoiding.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Titles included</h2>
+        <div class="chip-row" id="mute-titles"></div>
+        <p class="hint">Tick &ldquo;I&rsquo;m avoiding spoilers for this&rdquo; on a release to include it here.
+          Each title expands with the suffixes people actually post: <em>spoilers, ending, post credits, cameo, leak, review</em>.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your blocklist</h2>
+          <span class="badge" id="mute-count">0 terms</span>
+        </div>
+        <textarea id="mute-output" rows="14" readonly aria-label="Generated mute list"></textarea>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="mute-copy-btn" type="button">Copy blocklist</button>
+          <button class="btn btn-ghost" id="mute-download-btn" type="button">Download .txt</button>
+        </div>
+        <p class="hint" id="mute-feedback" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Spoiler Shield</strong> 🧡 Built by Rahul (Spoidy24) — a learning project.
+        Your data never leaves this browser.</p>
+      <button class="btn btn-ghost btn-small" id="reset-data-btn" type="button">Reset sample data</button>
+    </div>
+  </footer>
+
+  <script src="js/lib/time.js"></script>
+  <script src="js/lib/spoiler.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
